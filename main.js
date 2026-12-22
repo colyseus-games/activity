@@ -9,7 +9,7 @@ if (new URLSearchParams(location.search).has("frame_id")) {
 }
 
 try {
-  const response = await fetch("./games.json", { cache: "no-store" });
+  const response = await fetch(`./games.json?t=${Date.now()}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`games.json: ${response.status}`);
   const { current } = await response.json();
   const frame = document.createElement("iframe");
