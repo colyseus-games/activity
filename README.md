@@ -1,6 +1,6 @@
 # One game a week, inside Discord
 
-The page Discord opens as an activity. It shows the build named in `docs/games.json`, from the folder of that name. Valeryia updates both after every publish.
+The page Discord opens as an activity. It shows the build named in `docs/games.json`, from the folder of that name. After every publish, Valeryia starts the `show` workflow, which updates both.
 
 Setup in the Developer Portal, under Activities → URL Mappings:
 

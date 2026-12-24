@@ -1,0 +1,60 @@
+name: Show a build
+
+# Valeryia sends this after every publish. Copying here instead of through her
+# machine keeps it fast when her connection isn't.
+on:
+  repository_dispatch:
+    types: [show]
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: show
+
+jobs:
+  # Community prompts write the games. This job can push, so it must never run anything from a build.
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GAME: ${{ github.event.client_payload.repo }}
+          RUN: ${{ github.event.client_payload.run }}
+          SHA: ${{ github.event.client_payload.sha }}
+        run: |
+          [[ "$GAME" =~ ^one-game-a-week-[0-9]+$ && "$RUN" =~ ^[0-9]+$ && "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Bad request"; exit 1; }
+          current="$GAME/${SHA::7}"
+          previous=$(jq -r .current docs/games.json)
+          [ "$previous" != "$current" ] || { echo "Already there"; exit 0; }
+
+          client="$RUNNER_TEMP/client"
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY_OWNER/$GAME" -n client -D "$client"
+          [ -f "$client/index.html" ] || { echo "::error::The build has no index.html"; exit 1; }
+          odd=$(find "$client" \( ! -type f ! -type d \) -o -name '.git*')
+          [ -z "$odd" ] || { echo "::error::Links and git files aren't allowed in a build"; exit 1; }
+          [ "$(du -sm "$client" | cut -f1)" -le 100 ] || { echo "::error::The build is over 100 MB"; exit 1; }
+          find "$client" -type f -exec chmod 644 {} +
+
+          # a page cached from the last build must still find its files, older builds leave the commit
+          git ls-tree --name-only HEAD "docs/$GAME/" | while read -r old; do
+            [ "$old" = "docs/$previous" ] || git rm -rq --cached "$old"
+          done
+          mkdir -p "docs/$current"
+          cp -R "$client/." "docs/$current/"
+          jq -nc --arg current "$current" '{$current}' > docs/games.json
+          git add -f "docs/$current" docs/games.json
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Show $current"
+          git push -q
+      # a push with this job's token doesn't start one
+      - name: Rebuild the page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
