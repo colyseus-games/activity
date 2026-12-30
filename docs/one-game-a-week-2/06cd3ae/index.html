@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <link rel="icon" href="data:," />
+    <title>Oops, All Wizards</title>
+    <style>html,body{overscroll-behavior:none;height:100%}body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;color:#f4f1e8;background:#2f6f73;margin:0;font:16px/1.5 system-ui,sans-serif;position:fixed;inset:0;overflow:hidden}#game canvas{display:block}#loading{place-items:center;font-size:1.5rem;font-weight:700;display:grid;position:fixed;inset:0}#account{top:calc(1rem + var(--safe-top,0px));right:calc(2rem + 44px + var(--safe-right,0px));color:#fff;font:inherit;cursor:pointer;background:#5865f2;border:3px solid #1e1430;border-radius:.8rem;padding:.4rem .9rem;font-weight:700;position:fixed}@media (height<=520px){#account{top:auto;bottom:calc(1rem + var(--safe-bottom,0px));right:calc(1rem + var(--safe-right,0px));font-size:14px}}#account[hidden]{display:none}#sound{top:calc(1rem + var(--safe-top,0px));right:calc(1rem + var(--safe-right,0px));box-sizing:border-box;cursor:pointer;background:#8e44ec;border:3px solid #1e1430;border-radius:.8rem;width:44px;height:44px;padding:7px;position:fixed}#sound svg{fill:#f4f1e8;stroke:#f4f1e8;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round;width:100%;height:100%;display:block}#sound[aria-pressed=true]{background:#4d3d70}#sound[aria-pressed=false] .off,#sound[aria-pressed=true] .on{display:none}@media (width<=600px) and (height>=521px){[data-connected] #sound{top:calc(8.6rem + var(--safe-top,0px))}}</style>
+    <script type="module" crossorigin src="./assets/index-DTmLE1su.js"></script>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="loading">Filling the swamp…</div>
+    <button id="account" hidden></button>
+    <button id="sound" title="Sound (M)">
+      <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" /><g fill="none"><path class="on" d="M16 9q2 3 0 6M19 6q4.500 6 0 12" /><path class="off" d="M16 9l5 6M21 9l-5 6" /></g></svg>
+    </button>
+  </body>
+</html>
